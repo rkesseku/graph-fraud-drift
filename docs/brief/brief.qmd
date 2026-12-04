@@ -8,54 +8,88 @@ linkcolor: "#1f4e9e"
 format:
   typst:
     papersize: us-letter
-    margin: {x: 0.9in, y: 0.85in}
+    margin: {x: 1in, top: 1in, bottom: 0.95in}
     fontsize: 10.5pt
-    section-numbering: "1."
+    mainfont: "Libertinus Serif"
+    section-numbering: "1.1"
     toc: false
-    page-numbering: "1 / 1"
 ---
 
 ```{=typst}
+#set text(font: "Libertinus Serif", size: 10.5pt, hyphenate: true, lang: "en")
+#set par(justify: true, leading: 0.6em, spacing: 0.95em, first-line-indent: (amount: 1.2em, all: false))
+#show raw: set text(font: "DejaVu Sans Mono", size: 8.6pt)
+#show link: set text(fill: rgb("#1a3d7c"))
+#show cite: set text(fill: rgb("#1a3d7c"))
 #show <refs>: set par(hanging-indent: 0.5in, first-line-indent: 0pt, justify: false)
-#set text(hyphenate: false)
 #set bibliography(title: "References")
-#show cite: set text(fill: rgb("#1f4e9e"))
+#show bibliography: set text(size: 9.5pt)
 #show bibliography: set par(justify: false)
-// Three-rule tables (top, below header, bottom) and bold "Figure N" / "Table N" labels
-#set table.hline(stroke: 0.6pt)
-#show table: it => box(stroke: (top: 1pt, bottom: 1pt), it)
-#show figure.caption: it => context [#strong[#it.supplement~#it.counter.display(it.numbering)#it.separator]#it.body]
+// Headings: black, numbered, compact
+#show heading: set text(fill: black)
+#show heading.where(level: 1): it => block(above: 1.35em, below: 0.7em)[#set text(size: 12pt, weight: "bold"); #it]
+#show heading.where(level: 2): it => block(above: 1.1em, below: 0.55em)[#set text(size: 10.5pt, weight: "bold", style: "italic"); #it]
+#show heading.where(level: 3): it => block(above: 0.9em, below: 0.4em)[#set text(size: 10.5pt, weight: "regular", style: "italic"); #it]
+// Booktabs tables, captions above tables and below figures, 9.5pt captions with bold labels
+#set table.hline(stroke: 0.5pt)
+#show table: it => box(stroke: (top: 0.9pt, bottom: 0.9pt), it)
+#show table: set text(size: 9.3pt)
 #show table: set par(justify: false)
-#show heading.where(level: 1): it => block(above: 1.2em, below: 0.6em)[
-  #set text(fill: rgb("#1f4e9e"), size: 14pt, weight: "bold")
-  #it
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.caption: set text(size: 9.3pt)
+#show figure.caption: set par(justify: true, first-line-indent: 0pt)
+#show figure.caption: it => context [#strong[#it.supplement~#it.counter.display(it.numbering).] #it.body]
+#set figure(gap: 0.8em)
+#show figure: set block(above: 1.3em, below: 1.3em)
+#set list(indent: 0.9em, body-indent: 0.5em)
+#set enum(indent: 0.9em, body-indent: 0.5em)
+// Running head from page 2, centered page number
+#set page(
+  header: context { if counter(page).get().first() > 1 [
+    #set text(size: 8.5pt, fill: rgb("#555555"))
+    #smallcaps[R. Kesseku] #h(1fr) #emph[Graph Fraud Detection under Drift]
+    #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
+  ] },
+  numbering: "1",
+  number-align: center,
+)
+#let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: false)
+  #text(weight: "bold", size: 9.6pt)[Key results] \
+  #body
 ]
-#show heading.where(level: 2): set text(fill: rgb("#2d2d2d"), size: 11.5pt)
-#let glance(body) = block(fill: rgb("#eef3fb"), stroke: (left: 3pt + rgb("#1f4e9e")), inset: 10pt, radius: 2pt, width: 100%, body)
-// Header: red title, subtitle, author, repository link
+// Title block
 #align(center)[
-  #set par(justify: false)
-  #text(size: 17pt, weight: "bold", fill: rgb("#b91c1c"))[Graph Fraud Detection under Concept Drift]
-  #v(0.5em)
-  #text(size: 12pt, weight: "bold")[Do graph neural networks beat gradient boosting for illicit-transaction detection when the evaluation respects time? A controlled test on the Elliptic Bitcoin graph]
+  #set par(justify: false, first-line-indent: 0pt)
+  #v(0.2em)
+  #text(size: 16.5pt, weight: "bold")[Graph Fraud Detection under Concept Drift]
+  #v(0.35em)
+  #text(size: 11.5pt, style: "italic")[Do graph neural networks beat gradient boosting for illicit-transaction detection when the evaluation respects time? A controlled test on the Elliptic Bitcoin graph]
   #v(0.9em)
   #text(size: 11pt)[Reagan Kesseku, Ph.D.]
   #linebreak()
-  #text(size: 10pt)[#link("https://github.com/rkesseku/graph-fraud-drift")[github.com/rkesseku/graph-fraud-drift]]
-  #v(0.45em)
-  #text(size: 9.5pt)[#emph[Keywords:] graph neural networks, fraud detection, anti-money laundering, concept drift, temporal evaluation]
+  #text(size: 9.5pt)[Independent portfolio project #h(0.4em)·#h(0.4em) #link("https://github.com/rkesseku/graph-fraud-drift")[github.com/rkesseku/graph-fraud-drift]]
+  #v(0.2em)
 ]
-#v(0.5em)
+#v(0.6em)
+#pad(x: 0.45in)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: true)
+  #align(center)[#text(weight: "bold", size: 9.6pt)[Abstract]]
+  #v(-0.2em)
+  Anti-money-laundering models are usually scored on a random split with one F1 number. That hides criminal behavior that shifts over time and alert thresholds that are really cost decisions. I compared gradient boosting with graph neural networks on the public Elliptic Bitcoin graph (203,769 transactions, 234,355 payment edges, 49 time steps). All five models share one strict past-to-future split, three seeds, cost-based thresholds chosen on validation steps only and a bootstrap over time steps. XGBoost on the 165 provided features reached illicit F1 0.817 ± 0.002 (AUPRC 0.800) on test steps 35–49. GraphSAGE scored 0.130 lower (95% interval [−0.187, −0.083]) and GAT 0.285 lower. After the dark-market shutdown at step 43, every model's F1 fell to 0.02–0.03. On this data, drift monitoring and retraining mattered more than the choice of architecture.
+  #v(0.3em)
+  #emph[Keywords:] graph neural networks, fraud detection, anti-money laundering, concept drift, temporal evaluation
+]
 ```
 
 ```{=typst}
-#glance[
-*At a glance* \
-*Problem:* Anti-money-laundering models are usually scored on random splits with one F1 number, which hides two production realities: criminals change behaviour over time, and alert thresholds are cost decisions. A popular claim is that graph neural networks are the natural model for transaction graphs. \
-*What I built:* A reproducible benchmark on the public Elliptic graph (203,769 transactions, 234,355 payment edges, 49 time steps). It trains five models (XGBoost on three feature sets, plus GraphSAGE and GAT written in plain PyTorch) on a strict past-to-future split, with three seeds each. Evaluation covers cost-sensitive thresholds, a bootstrap over time steps and per-step drift analysis. \
-*Headline result:* XGBoost on the 165 provided features reached illicit F1 *0.817 ± 0.002* (AUPRC 0.800) on test steps 35–49. GraphSAGE scored 0.130 lower (95% interval [−0.187, −0.083]) and GAT 0.285 lower. After the dark-market shutdown at step 43, *every* model's F1 fell to 0.02–0.03. \
-*Stack:* Python, PyTorch, XGBoost, SciPy sparse, scikit-learn, pandas, matplotlib, pytest, GitHub Actions. \
-*Repo:* #link("https://github.com/rkesseku/graph-fraud-drift")[github.com/rkesseku/graph-fraud-drift]
+#keyresults[
+- XGBoost, 165 provided features: illicit F1 *0.817 ± 0.002*, AUPRC 0.800 on test steps 35–49.
+- GraphSAGE 0.130 lower (95% interval [−0.187, −0.083]), GAT 0.285 lower, engineered graph features no gain.
+- After the dark-market shutdown at step 43, every model's F1 fell to 0.02–0.03.
+- Stack: Python, PyTorch, XGBoost, SciPy sparse, scikit-learn, Optuna, pytest, GitHub Actions.
 ]
 ```
 
@@ -63,35 +97,31 @@ format:
 
 Financial-crime teams raise alerts on transactions for analysts to investigate, and a risk model decides where that limited analyst time goes. Two properties of the real setting are routinely lost in published evaluations.
 
-*Time.* A model is trained on what has already happened and used on what happens next. Criminal behaviour shifts, sometimes abruptly. A random train/test split mixes future examples into training and reports a score the deployed model will never achieve.
+*Time.* A model is trained on what has already happened and used on what happens next. Criminal behavior shifts, sometimes abruptly. A random train/test split mixes future examples into training and reports a score the deployed model will never achieve.
 
-*Decisions.* Flagging a transaction is a choice with unequal costs: a missed illicit payment is far more expensive than a false alert an analyst clears in minutes. The threshold that turns a score into an alert should reflect that, and it should be chosen without looking at the test data.
+*Decisions.* Flagging a transaction is a choice with unequal costs. A missed illicit payment is far more expensive than a false alert that an analyst clears in minutes. The threshold that turns a score into an alert should reflect that, and it should be chosen without looking at the test data.
 
 Transactions also form a graph, and graph neural networks (GNNs), which learn from that structure directly, are often presented as the obvious choice. This project tests that claim by giving GNNs and gradient-boosted trees the same split, features, seeds and metrics, and by running the trees with and without hand-built graph features.
 
 ## The data
 
-The Elliptic data set [@weber2019] is a public graph of Bitcoin transactions. It has 203,769 transactions and 234,355 directed edges, split into 49 time steps about two weeks apart. Edges join only transactions within the same step. Each transaction has 93 anonymised local features and 72 features aggregated over its one-hop neighbourhood. Of the transactions, 46,564 are labelled: 4,545 illicit (9.8% of the labelled set) and 42,019 licit. The other 157,205 are unlabelled but remain in the graph, so GNNs can pass messages through them. The original paper notes a dark-market shutdown around step 43, which makes the test period a natural experiment in drift.
-
-{{< pagebreak >}}
+The Elliptic data set [@weber2019] is a public graph of Bitcoin transactions. It has 203,769 transactions and 234,355 directed edges, split into 49 time steps about two weeks apart. Edges join only transactions within the same step. Each transaction has 93 anonymized local features and 72 features aggregated over its one-hop neighborhood. Of the transactions, 46,564 are labeled: 4,545 illicit (9.8% of the labeled set) and 42,019 licit. The other 157,205 are unlabeled but remain in the graph, so GNNs can pass messages through them. The original paper notes a dark-market shutdown around step 43, which makes the test period a natural experiment in drift.
 
 # Approach
 
 ## Architecture
 
-![Pipeline overview. One split and one feature matrix feed every model. Validation steps 30–34 drive early stopping and the cost threshold, and all models are refit on steps 1–34 before scoring steps 35–49.](figures/architecture.png){#fig-arch width=100%}
+![Pipeline overview. One split and one feature matrix feed every model. Validation steps 30–34 drive early stopping and the cost threshold, and all models are refit on steps 1–34 before scoring steps 35–49.](figures/architecture.png){#fig-arch width=95%}
 
 ## How it works
 
-1. *Temporal split* (`split.py`). Models are fitted on steps 1–29 (26,381 labelled transactions) and validated on 30–34 (3,513). After validation chooses the number of trees or epochs, each model is refit on all of 1–34 (29,894) and tested on 35–49 (16,670 labelled, 1,083 illicit). The time step itself is never used as a feature.
-2. *Graph features* (`graph_features.py`). Log in-, out- and total degree, PageRank, mean neighbour degree, and one- and two-hop neighbourhood means of the local features. None of them uses labels, so computing them over the whole graph cannot leak the target.
+1. *Temporal split* (`split.py`). Models are fitted on steps 1–29 (26,381 labeled transactions) and validated on 30–34 (3,513). After validation chooses the number of trees or epochs, each model is refit on all of 1–34 (29,894) and tested on 35–49 (16,670 labeled, 1,083 illicit). The time step itself is never used as a feature.
+2. *Graph features* (`graph_features.py`). Log in-, out- and total degree, PageRank, mean neighbor degree, and one- and two-hop neighborhood means of the local features. None of them uses labels, so computing them over the whole graph cannot leak the target.
 3. *XGBoost* [@chen2016xgboost] (`boosting.py`). Three feature sets: local only (93), local + aggregated (165), and 165 + the engineered graph features. Each uses early stopping on validation AUPRC, the area under the precision-recall curve, which suits a rare positive class.
-4. *GNNs* (`gnn.py`). Two-layer GraphSAGE [@hamilton2017] (mean aggregator) and GAT [@velickovic2018] (four attention heads), written in plain PyTorch with sparse operations, so the package needs no graph library. They are trained full-batch over all 203k nodes with a class-weighted loss. Unlabelled nodes pass messages but never enter the loss.
+4. *GNNs* (`gnn.py`). Two-layer GraphSAGE [@hamilton2017] (mean aggregator) and GAT [@velickovic2018] (four attention heads), written in plain PyTorch with sparse operations, so the package needs no graph library. They are trained full-batch over all 203k nodes with a class-weighted loss. Unlabeled nodes pass messages but never enter the loss.
 5. *Evaluation* (`metrics.py`). Illicit-class precision, recall, F1 at 0.5 and AUPRC. Cost-optimal thresholds are chosen on validation steps only, assuming a missed illicit transaction costs 10× a false alert. To keep the threshold on the deployed model's score scale, each validation step is scored by a model refit with the final recipe (same tree count and seed) on all earlier steps (rolling origin), and the threshold is chosen on those pooled one-step-ahead scores. The 95% intervals come from 2,000 bootstrap resamples of the 15 test time steps (the natural unit of dependence), pooled over three seeds. Per-step F1 tracks drift.
 
 The test suite builds small synthetic graphs in the same CSV format, so CI runs on Python 3.10–3.12 without downloading the data.
-
-{{< pagebreak >}}
 
 # Results
 
@@ -105,15 +135,13 @@ XGBoost figures come from a 2-thread run of `graphfraud run-all` on the full dat
 | GraphSAGE (165)† | 0.687 ± 0.016 | 0.856 | 0.575 | 0.671 | 0.769 | 0.017 |
 | GAT (165)† | 0.533 ± 0.015 | 0.509 | 0.563 | 0.539 | 0.602 | **0.029** |
 
-: Illicit-class results on test steps 35–49 (16,670 labelled transactions, 1,083 illicit). Bold marks the best value in each column. † Previous run, not re-run. {#tbl-results tbl-colwidths="[32,15,10,8,9,13,13]"}
+: Illicit-class results on test steps 35–49 (16,670 labeled transactions, 1,083 illicit). Bold marks the best value in each column. † Previous run, not re-run. {#tbl-results tbl-colwidths="[32,15,12,8,9,12,12]"}
 
-![Illicit F1 by model with 95% time-step bootstrap intervals.](figures/f1_comparison.png){#fig-f1 width=50%}
+![Illicit F1 by model with 95% time-step bootstrap intervals.](figures/f1_comparison.png){#fig-f1 width=72%}
 
 Measured against the best model, the F1 difference (95% interval) was −0.041 [−0.055, −0.030] with local features only and −0.007 [−0.017, 0.001] after adding engineered graph features. GraphSAGE differed by −0.130 [−0.187, −0.083] and GAT by −0.285 [−0.389, −0.189], both compared with the previous run's XGBoost (F1 0.816). Only the graph-feature interval includes zero.
 
-![Mean per-step F1 across the test period, with grey bars counting illicit transactions per step. Every model collapses at the dark-market shutdown.](figures/per_step_f1.png){#fig-drift width=76%}
-
-{{< pagebreak >}}
+![Mean per-step F1 across the test period, with gray bars counting illicit transactions per step. Every model collapses at the dark-market shutdown.](figures/per_step_f1.png){#fig-drift width=86%}
 
 ## Cost-sensitive alerting
 
@@ -124,11 +152,11 @@ Measured against the best model, the F1 difference (95% interval) was −0.041 [
 | GraphSAGE† | 0.2826 | 0.2422 | not run | 0.649 | **0.756** |
 | GAT† | 0.3199 | 0.3108 | not run | 0.588 | 0.470 |
 
-: Cost per test transaction (missed illicit = 10, false alert = 1), means over three seeds. Both thresholds are chosen on validation steps only. The *original* threshold comes from the 1–29 model and is then applied to the refit model, while the *rolling-origin* threshold comes from one-step-ahead scores of the deployed recipe. Recall and precision are at the rolling-origin threshold for XGBoost and at the original threshold for the GNNs. Bold marks the best value in each column (lowest for costs, highest for recall and precision). † Previous run, not re-run. {#tbl-cost}
+: Cost per test transaction (missed illicit = 10, false alert = 1), means over three seeds. Both thresholds are chosen on validation steps only. The *original* threshold comes from the 1–29 model and is then applied to the refit model, while the *rolling-origin* threshold comes from one-step-ahead scores of the deployed recipe. Recall and precision are at the rolling-origin threshold for XGBoost and at the original threshold for the GNNs. Bold marks the best value in each column (lowest for costs, highest for recall and precision). † Previous run, not re-run. {#tbl-cost tbl-colwidths="[29,12,16,19,11,13]"}
 
 ## Does tuning help?
 
-An Optuna TPE search [@akiba2019optuna] ran 100 trials per feature set, with trial 0 set to the fixed recipe. Each trial trained on steps 1–29, early-stopped on 30–34 and maximised validation AUPRC. The test steps were never read. The tuned recipe then went through the same 3-seed refit and threshold protocol. The search used 12 threads, and because XGBoost results depend on the thread count, both recipes were also run with the 2 threads used for the headline results.
+An Optuna TPE search [@akiba2019optuna] ran 100 trials per feature set, with trial 0 set to the fixed recipe. Each trial trained on steps 1–29, early-stopped on 30–34 and maximized validation AUPRC. The test steps were never read. The tuned recipe then went through the same 3-seed refit and threshold protocol. The search used 12 threads, and because XGBoost results depend on the thread count, both recipes were also run with the 2 threads used for the headline results.
 
 | Feature set | Recipe (threads) | F1 at 0.5 | AUPRC | Cost at 0.5 | Cost, rolling origin | Cost, original threshold |
 |---------------|----------------------|-------------|--------|---------------|-------------|---------------|
@@ -144,23 +172,21 @@ An Optuna TPE search [@akiba2019optuna] ran 100 trials per feature set, with tri
 
 Tuning did not beat the fixed recipe on the test steps, so the headline numbers stand. For the 165-feature model, validation AUPRC rose from 0.931 to 0.993. On the test steps, however, F1 changed by −0.004 relative to the headline default (95% paired time-step interval [−0.009, 0.002]), and cost at 0.5 rose by 0.0023 [0.0001, 0.0051]. With graph features, the tuned recipe was worse (F1 −0.011 [−0.020, −0.003]). With local features, the search raised scale_pos_weight to 4.6, trading F1 (−0.035) for lower cost at the rolling-origin threshold (−0.0099 [−0.0168, −0.0034]). What tuning did buy is robustness to the thread count. At 12 threads the default 165-feature recipe stopped after 5 trees on one seed (F1 0.000 at 0.5), while the tuned recipe gave F1 0.812–0.814.
 
-# What this demonstrates
+# What the results mean in practice
 
-*Gradient boosting beat the GNNs by a wide and statistically clear margin.* With the same inputs and protocol, XGBoost outscored GraphSAGE by 0.13 F1 and GAT by 0.29. The provided features already summarise each transaction's one-hop neighbourhood, and a tree model uses that summary more efficiently than message passing can learn it. GAT was also the least stable from step to step.
+*Gradient boosting beat the GNNs by a wide and statistically clear margin.* With the same inputs and protocol, XGBoost outscored GraphSAGE by 0.13 F1 and GAT by 0.29. One plausible explanation is that the provided features already summarize each transaction's one-hop neighborhood, and a tree model can use that summary directly, whereas message passing has to learn it. This study does not test that explanation. GAT was also the least stable from step to step.
 
-*Graph information helps when it arrives as features.* The 72 aggregated neighbourhood features added 0.041 F1 to XGBoost. Adding 191 more engineered graph features (degree, PageRank, two-hop means) changed F1 by −0.007, with an interval that includes zero, and made results less stable: one seed early-stopped at 53 trees (F1 0.791), the others at 365–376 (0.819–0.820). An earlier run with a different thread count, where all seeds stopped at 45–127 trees, showed a significant loss of 0.021, so the honest reading across both runs is "no gain" rather than "harm". More features were not better.
+*Graph information helps when it arrives as features.* The 72 aggregated neighborhood features added 0.041 F1 to XGBoost. Adding 191 more engineered graph features (degree, PageRank, two-hop means) changed F1 by −0.007, with an interval that includes zero, and made results less stable. One seed early-stopped at 53 trees (F1 0.791), while the other two stopped at 365–376 (0.819–0.820). An earlier run with a different thread count, where all seeds stopped at 45–127 trees, showed a significant loss of 0.021, so the honest reading across both runs is "no gain" rather than "harm". More features were not better.
 
-*Drift, more than model choice, is the biggest risk.* Before the shutdown at step 43, the best model's F1 was 0.91. Afterwards it was 0.03, and no model did better than 0.03. The models had learned the illicit patterns of a market that disappeared. A random split would report about 0.9 and hide this entirely. In production, the defence is monitoring (alert volumes, score distributions, feedback from analyst reviews) plus a retraining trigger.
+*Drift, more than model choice, is the biggest risk.* Before the shutdown at step 43, the best model's F1 was 0.91. Afterwards it was 0.03, and no model did better than 0.03. The models had learned the illicit patterns of a market that no longer existed. A random split would report about 0.9 and hide this entirely. In production, the defense is monitoring (alert volumes, score distributions, feedback from analyst reviews) plus a retraining trigger.
 
-*Thresholds are decisions, and they go stale too.* The original procedure tuned the threshold on the model fitted to steps 1–29 but applied it to the model refit on 1–34, whose scores sit on a different scale. For XGBoost (165) that raised test cost from 0.1805 (at 0.5) to 0.1966. Tuning on one-step-ahead scores of the deployed recipe cut the excess by more than half (to 0.1878) and lifted precision from 0.569 to 0.675 at similar recall. It beat the original threshold in 8 of 9 XGBoost model-seed runs, but it beat the default threshold of 0.5 in only 2 of 9, and never for XGBoost (165). Part of the earlier loss came from the mismatch. The rest comes from drift, because the post-shutdown period no longer looks like the validation period. For GraphSAGE, the original threshold did cut cost (from 0.283 to 0.242). Thresholds should therefore be tuned on the model you deploy and recalibrated regularly on recent labelled data.
+*Thresholds are decisions, and they go stale too.* The original procedure tuned the threshold on the model fitted to steps 1–29 but applied it to the model refit on 1–34, whose scores sit on a different scale. For XGBoost (165) that raised test cost from 0.1805 (at 0.5) to 0.1966. Tuning on one-step-ahead scores of the deployed recipe cut the excess by more than half (to 0.1878) and lifted precision from 0.569 to 0.675 at similar recall. It beat the original threshold in 8 of 9 XGBoost model-seed runs, but it beat the default threshold of 0.5 in only 2 of 9, and never for XGBoost (165). Part of the earlier loss came from the mismatch. The rest comes from drift, because the post-shutdown period no longer looks like the validation period. For GraphSAGE, the original threshold did cut cost (from 0.283 to 0.242). Thresholds should therefore be tuned on the model you deploy and recalibrated regularly on recent labeled data.
 
 *Engineering choices that carry over to production work.* The split is time-respecting and the test period is touched exactly once. Model size is selected on validation, and the model is refit before testing. The bootstrap uses time steps as the unit, because transactions within a step are not independent. Graph features are label-free, so there is no target leakage. GNNs written in about 200 lines of plain PyTorch keep the dependency surface small and the CI fast.
 
-{{< pagebreak >}}
-
 # Limitations and next steps
 
-- *One dataset, anonymised features.* Elliptic's labels come from heuristics described in the original paper and cover only 23% of transactions. Results may not transfer to card data, bank transfers or other blockchains.
+- *One dataset, anonymized features.* Elliptic's labels come from heuristics described in the original paper and cover only 23% of transactions. Results may not transfer to card data, bank transfers or other blockchains.
 - *Limited tuning.* The GNNs use one reasonable configuration, and a tuned or temporal GNN might narrow the gap. XGBoost was tuned on five validation steps, which a 100-trial search can overfit, and the tuned recipe did not beat the fixed one on the test steps.
 - *Assumed costs.* The 10:1 cost ratio illustrates the method. A real deployment would use the institution's own loss and review-cost estimates.
 - *Threshold selection.* The rolling-origin threshold reuses the tree count selected on the same validation steps, so it is mildly optimistic, and the GNNs were not re-run with it. XGBoost results also shift with the thread count, which changes early-stopped tree counts.
