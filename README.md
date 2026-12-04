@@ -131,7 +131,7 @@ graphfraud describe --raw-dir data/raw
 graphfraud run-all --raw-dir data/raw --out-dir docs/results   # writes metrics.json and figures
 graphfraud tune --models xgb_all xgb_all_graph xgb_local --n-trials 100 --n-jobs 12 --extra-n-jobs 2
                                                                   # writes tuning.json and tuning.md
-python docs/brief/make_figures.py                                 # figures for the brief
+Rscript docs/brief/make_figures.R                                 # figures for the brief (R, ggplot2)
 pytest && ruff check src tests                                    # synthetic-graph tests, no download needed
 ```
 

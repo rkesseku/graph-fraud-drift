@@ -51,7 +51,16 @@ format:
     #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
   ] },
   numbering: "1",
-  number-align: center,
+  footer: context {
+    set text(size: 8.5pt)
+    if counter(page).get().first() == 1 {
+      line(length: 28%, stroke: 0.4pt + rgb("#999999"))
+      v(-0.4em)
+      text(fill: rgb("#444444"))[Code, data and reproduction steps: #link("https://github.com/rkesseku/graph-fraud-drift")[github.com/rkesseku/graph-fraud-drift]]
+      v(-0.1em)
+    }
+    align(center, counter(page).display("1"))
+  },
 )
 #let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
   #set text(size: 9.6pt)
@@ -68,8 +77,6 @@ format:
   #text(size: 11.5pt, style: "italic")[Do graph neural networks beat gradient boosting for illicit-transaction detection when the evaluation respects time? A controlled test on the Elliptic Bitcoin graph]
   #v(0.9em)
   #text(size: 11pt)[Reagan Kesseku, Ph.D.]
-  #linebreak()
-  #text(size: 9.5pt)[Independent portfolio project #h(0.4em)·#h(0.4em) #link("https://github.com/rkesseku/graph-fraud-drift")[github.com/rkesseku/graph-fraud-drift]]
   #v(0.2em)
 ]
 #v(0.6em)
@@ -200,7 +207,7 @@ pip install -e ".[dev]"            # CPU-only PyTorch is enough
 graphfraud describe --raw-dir data/raw
 graphfraud run-all --raw-dir data/raw --out-dir docs/results
 graphfraud tune --models xgb_all xgb_all_graph xgb_local --n-trials 100 --n-jobs 12
-python docs/brief/make_figures.py
+Rscript docs/brief/make_figures.R
 pytest && ruff check src tests      # synthetic-graph tests, no download
 ```
 
