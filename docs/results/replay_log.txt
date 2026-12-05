@@ -1,0 +1,9 @@
+seed 0: rounds 452; thresholds feature_psi=0.6081, domain_auc=1.0000, score_psi=0.9611, alert_rate=1.1675, perf_f1=0.8780
+seed 0 done (139s)
+seed 1: rounds 780; thresholds feature_psi=0.6081, domain_auc=1.0000, score_psi=0.9984, alert_rate=1.2702, perf_f1=0.8646
+seed 1 done (144s)
+seed 2: rounds 565; thresholds feature_psi=0.6081, domain_auc=1.0000, score_psi=0.8623, alert_rate=1.1987, perf_f1=0.8342
+seed 2 done (147s)
+bootstrap delay 1
+bootstrap delay 2
+bootstrap delay 3

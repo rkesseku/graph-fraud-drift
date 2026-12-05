@@ -1,4 +1,5 @@
-"""Command-line entry point: ``graphfraud describe``, ``run-all`` and ``tune``."""
+"""Command-line entry point: ``graphfraud describe``, ``run-all``, ``tune``, ``replay-bank``
+and ``replay``."""
 
 from __future__ import annotations
 
@@ -60,7 +61,25 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--extra-n-jobs", type=int, nargs="*", default=[],
                    help="also evaluate both recipes at these thread counts")
 
+    for name, help_ in (("replay-bank", "fit (a shard of) the model bank used by the replay"),
+                        ("replay", "drift detectors and retraining policies over the test steps")):
+        q = sub.add_parser(name, help=help_)
+        q.add_argument("--raw-dir", default="data/raw")
+        q.add_argument("--cache-dir", default="data/cache/replay")
+        q.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+        q.add_argument("--delays", type=int, nargs="+", default=[1, 2, 3])
+        q.add_argument("--n-jobs", type=int, default=2, help="threads (results depend on it)")
+        if name == "replay-bank":
+            q.add_argument("--shard", type=int, default=0)
+            q.add_argument("--n-shards", type=int, default=1)
+        else:
+            q.add_argument("--out-dir", default="docs/results")
+            q.add_argument("--n-boot", type=int, default=2000)
+
     args = parser.parse_args(argv)
+    if args.cmd in ("replay-bank", "replay"):
+        _replay(args)
+        return
     if args.cmd == "describe":
         print(json.dumps(load_elliptic(args.raw_dir).summary(), indent=2))
         return
@@ -114,6 +133,36 @@ def main(argv: list[str] | None = None) -> None:
                 if "cost" in v
             )
         )
+
+
+def _replay(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from .replay import ModelBank, ReplayConfig, fill_bank, report_markdown, run_replay
+
+    g = load_elliptic(args.raw_dir)
+    bank = ModelBank(g.x, g.y, g.step, args.cache_dir, n_jobs=args.n_jobs)
+    cfg = ReplayConfig(seeds=tuple(args.seeds), delays=tuple(args.delays), n_jobs=args.n_jobs)
+    last = int(g.step.max())
+    if args.cmd == "replay-bank":
+        for seed in cfg.seeds:
+            bank.rounds_for(seed, cfg)
+        fill_bank(bank, cfg, last, args.shard, args.n_shards)
+        return
+    cfg.n_boot = args.n_boot
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    lines: list[str] = []
+
+    def log(msg: str) -> None:
+        print(msg, flush=True)
+        lines.append(msg)
+
+    fill_bank(bank, cfg, last, log=log)
+    res = run_replay(bank, cfg, log=log)
+    (out / "replay.json").write_text(json.dumps(res, indent=1))
+    (out / "replay.md").write_text(report_markdown(res))
+    (out / "replay_log.txt").write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
