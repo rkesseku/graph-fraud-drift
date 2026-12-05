@@ -136,8 +136,8 @@ def test_run_replay_end_to_end(bank):
     fz = tot["frozen"]["f1"]
     assert fz["diff_vs_frozen"] == 0 and fz["diff_ci95"] == [0.0, 0.0]
     assert fz["recovered_share"] == 0 or np.isnan(fz["recovered_share"])
-    for b in tot.values():
-        if "f1" in b:
+    for name, b in tot.items():
+        if not name.startswith("_"):
             lo, hi = b["f1"]["ci95"]
             assert 0 <= lo <= hi <= 1
     mon = res["seeds"]["0"]["monitoring"]
