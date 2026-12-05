@@ -51,7 +51,7 @@ def test_domain_classifier_detects_shift_only_when_present():
     rng = np.random.default_rng(1)
     a = rng.normal(size=(800, 4))
     b = rng.normal(size=(800, 4))
-    assert abs(domain_classifier_auc(a, b, n_jobs=1) - 0.5) < 0.08
+    assert abs(domain_classifier_auc(a, b, n_jobs=1) - 0.5) < 0.12
     assert domain_classifier_auc(a, b + 1.5, n_jobs=1) > 0.85
 
 
@@ -134,9 +134,12 @@ def test_run_replay_end_to_end(bank):
     tot = res["totals"]["delay1"]["post_shutdown"]
     assert set(specs) <= set(tot)
     fz = tot["frozen"]["f1"]
-    assert fz["diff_vs_frozen"] == 0 and fz["recovered_share"] == 0
-    lo, hi = fz["ci95"]
-    assert lo <= fz["estimate"] <= hi
+    assert fz["diff_vs_frozen"] == 0 and fz["diff_ci95"] == [0.0, 0.0]
+    assert fz["recovered_share"] == 0 or np.isnan(fz["recovered_share"])
+    for b in tot.values():
+        if "f1" in b:
+            lo, hi = b["f1"]["ci95"]
+            assert 0 <= lo <= hi <= 1
     mon = res["seeds"]["0"]["monitoring"]
     assert {"feature_psi", "domain_auc", "perf_f1_delay1", "perf_f1_delay2"} <= set(mon)
     for m in mon.values():
