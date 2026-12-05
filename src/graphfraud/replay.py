@@ -364,6 +364,11 @@ def _pooled(arm: list[dict[int, tuple]], steps: list[int], seeds_idx: np.ndarray
     return out
 
 
+def _ratio(num: float, den: float) -> float:
+    """num / den, or NaN when the denominator is zero (no loss to win back)."""
+    return num / den if den != 0 else float("nan")
+
+
 def bootstrap_policies(
     arms: dict[str, list[dict[int, tuple]]],
     post_steps: list[int],
@@ -399,6 +404,8 @@ def bootstrap_policies(
 
     def ci(a: np.ndarray) -> list[float]:
         a = a[np.isfinite(a)]
+        if a.size == 0:
+            return [float("nan"), float("nan")]
         return [float(np.quantile(a, 0.025)), float(np.quantile(a, 0.975))]
 
     out = {}
@@ -419,11 +426,11 @@ def bootstrap_policies(
                 with np.errstate(divide="ignore", invalid="ignore"):
                     frac = (v - ref) / loss
                 point_loss = pre_point[m] - point[reference][m]
-                block["recovered_share"] = (point[n][m] - point[reference][m]) / point_loss
+                block["recovered_share"] = _ratio(point[n][m] - point[reference][m], point_loss)
                 block["recovered_share_ci95"] = ci(frac)
             else:
-                block["pct_change_vs_frozen"] = (
-                    100 * (point[n][m] - point[reference][m]) / point[reference][m]
+                block["pct_change_vs_frozen"] = 100 * _ratio(
+                    point[n][m] - point[reference][m], point[reference][m]
                 )
             res[m] = block
         out[n] = res

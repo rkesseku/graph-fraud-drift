@@ -151,6 +151,18 @@ def test_run_replay_end_to_end(bank):
             assert m["steps_to_detect"] >= d
 
 
+def test_bootstrap_handles_zero_loss():
+    from graphfraud.replay import bootstrap_policies
+
+    y = np.array([1, 0, 0, 1])
+    p = np.array([0.9, 0.1, 0.2, 0.8], dtype=np.float32)
+    arm = [{s: (y, p, 0.5) for s in (1, 2, 3, 4)}]
+    out = bootstrap_policies({"frozen": arm, "other": arm}, [3, 4], [1, 2], small_cfg(n_boot=20))
+    # identical performance before and after: nothing was lost, so the share is undefined
+    assert np.isnan(out["other"]["f1"]["recovered_share"])
+    assert out["other"]["f1"]["diff_vs_frozen"] == 0
+
+
 def test_report_and_cli(tmp_path):
     from graphfraud.cli import main
     from graphfraud.replay import report_markdown
