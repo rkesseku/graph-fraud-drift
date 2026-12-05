@@ -29,4 +29,9 @@ jobs:
       - name: Lint with ruff
         run: ruff check src tests
       - name: Run test suite (synthetic graphs, no dataset download)
-        run: pytest
+        run: |
+          set -o pipefail
+          pytest -rf --tb=short 2>&1 | tee pytest.log || {
+            grep -E "^(FAILED|ERROR)|^E  " pytest.log | head -n 20 | sed 's/^/::error::/'
+            exit 1
+          }
