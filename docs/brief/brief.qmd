@@ -73,7 +73,7 @@ format:
 #align(center)[
   #set par(justify: false, first-line-indent: 0pt)
   #v(0.1em)
-  #text(size: 16pt, weight: "bold")[Catching Illicit Transactions after the Rules Change]
+  #text(size: 16pt, weight: "bold")[When Criminals Change Tactics: Fraud Model Recovery]
   #v(0.3em)
   #text(size: 11pt, style: "italic")[Drift detection and retraining under label delay on the Elliptic Bitcoin graph]
   #v(0.7em)

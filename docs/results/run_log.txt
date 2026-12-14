@@ -1,12 +1,20 @@
-[xgb_local] seed=0 f1@0.5=0.771 cost@0.5=0.2014 mismatched=0.2139 rolling_origin=0.2062 (397.1s)
-[xgb_local] seed=1 f1@0.5=0.776 cost@0.5=0.1997 mismatched=0.2076 rolling_origin=0.2156 (205.4s)
-[xgb_local] seed=2 f1@0.5=0.779 cost@0.5=0.1947 mismatched=0.2229 rolling_origin=0.2086 (136.8s)
-[xgb_all] seed=0 f1@0.5=0.819 cost@0.5=0.1791 mismatched=0.2007 rolling_origin=0.1958 (546.6s)
-[xgb_all] seed=1 f1@0.5=0.817 cost@0.5=0.1800 mismatched=0.1922 rolling_origin=0.1845 (826.0s)
-[xgb_all] seed=2 f1@0.5=0.814 cost@0.5=0.1824 mismatched=0.1970 rolling_origin=0.1831 (594.0s)
-[xgb_all_graph] seed=0 f1@0.5=0.820 cost@0.5=0.1846 mismatched=0.1941 rolling_origin=0.1803 (763.2s)
-[xgb_all_graph] seed=1 f1@0.5=0.791 cost@0.5=0.1950 mismatched=0.2103 rolling_origin=0.1960 (112.0s)
-[xgb_all_graph] seed=2 f1@0.5=0.819 cost@0.5=0.1837 mismatched=0.1842 rolling_origin=0.1829 (609.8s)
+[xgb_local] seed=0 f1@0.5=0.771 cost@0.5=0.2014 mismatched=0.2139 rolling_origin=0.2062 (37.2s)
+[xgb_local] seed=1 f1@0.5=0.776 cost@0.5=0.1997 mismatched=0.2076 rolling_origin=0.2156 (29.4s)
+[xgb_local] seed=2 f1@0.5=0.779 cost@0.5=0.1947 mismatched=0.2229 rolling_origin=0.2086 (19.9s)
+[xgb_all] seed=0 f1@0.5=0.819 cost@0.5=0.1791 mismatched=0.2007 rolling_origin=0.1958 (75.0s)
+[xgb_all] seed=1 f1@0.5=0.817 cost@0.5=0.1800 mismatched=0.1922 rolling_origin=0.1845 (133.2s)
+[xgb_all] seed=2 f1@0.5=0.814 cost@0.5=0.1824 mismatched=0.1970 rolling_origin=0.1831 (113.9s)
+[xgb_all_graph] seed=0 f1@0.5=0.820 cost@0.5=0.1846 mismatched=0.1941 rolling_origin=0.1803 (184.0s)
+[xgb_all_graph] seed=1 f1@0.5=0.791 cost@0.5=0.1950 mismatched=0.2103 rolling_origin=0.1960 (37.9s)
+[xgb_all_graph] seed=2 f1@0.5=0.819 cost@0.5=0.1837 mismatched=0.1842 rolling_origin=0.1829 (210.2s)
+[sage] seed=0 f1@0.5=0.667 cost@0.5=0.2808 mismatched=0.2312 rolling_origin=0.2304 (1353.9s)
+[sage] seed=1 f1@0.5=0.688 cost@0.5=0.2857 mismatched=0.2387 rolling_origin=0.2428 (644.9s)
+[sage] seed=2 f1@0.5=0.704 cost@0.5=0.2572 mismatched=0.2313 rolling_origin=0.2226 (786.2s)
+[gat] seed=0 f1@0.5=0.521 cost@0.5=0.3181 mismatched=0.2964 rolling_origin=0.2968 (1491.1s)
+[gat] seed=1 f1@0.5=0.483 cost@0.5=0.3296 mismatched=0.3347 rolling_origin=0.3278 (559.8s)
+[gat] seed=2 f1@0.5=0.540 cost@0.5=0.3027 mismatched=0.2963 rolling_origin=0.2850 (4190.7s)
 xgb_local      F1 0.775 +/- 0.004  AUPRC 0.787  post-shutdown F1 0.029  cost@0.5 0.1986  mismatched 0.2148  rolling_origin 0.2101
 xgb_all        F1 0.817 +/- 0.002  AUPRC 0.800  post-shutdown F1 0.029  cost@0.5 0.1805  mismatched 0.1966  rolling_origin 0.1878
 xgb_all_graph  F1 0.810 +/- 0.017  AUPRC 0.803  post-shutdown F1 0.023  cost@0.5 0.1878  mismatched 0.1962  rolling_origin 0.1864
+sage           F1 0.686 +/- 0.018  AUPRC 0.673  post-shutdown F1 0.020  cost@0.5 0.2746  mismatched 0.2337  rolling_origin 0.2319
+gat            F1 0.515 +/- 0.029  AUPRC 0.519  post-shutdown F1 0.041  cost@0.5 0.3168  mismatched 0.3091  rolling_origin 0.3032

@@ -52,8 +52,8 @@ labels <- c(
   xgb_local     = "XGBoost, local (93)",
   xgb_all       = "XGBoost, local + aggregated (165)",
   xgb_all_graph = "XGBoost, 165 + graph features",
-  sage          = "GraphSAGE (165)\u2020",
-  gat           = "GAT (165)\u2020"
+  sage          = "GraphSAGE (165)",
+  gat           = "GAT (165)"
 )
 cols <- c(
   xgb_local     = BRIEF_BASE,

@@ -102,30 +102,30 @@ The data is not redistributed here. Download the three CSV files (`elliptic_txs_
 | Graph features | Label-free, so no target leakage: log in/out/total degree, PageRank, mean neighbour degree, and one- and two-hop neighbourhood means of the local features (`graph_features.py`). |
 | GNNs | GraphSAGE (mean aggregator) and GAT (4 heads), two layers, written in plain PyTorch (`gnn.py`, no torch_geometric needed), trained full-batch on the whole graph with a class-weighted loss; unlabelled nodes pass messages but never enter the loss. Epochs chosen by early stopping on validation AUPRC. |
 | Seeds | 3 seeds per model; tables report mean ± standard deviation. |
-| Thresholds | F1 at the conventional 0.5, plus a **cost-optimal threshold** chosen on validation steps 30–34 only, assuming a missed illicit transaction costs 10× a false alert. The threshold is chosen on **rolling-origin** scores from the deployed model's recipe: each validation step is scored by a model refit with the same tree count and seed on all earlier steps, so the threshold lives on the refit model's score scale. The original procedure (threshold from the 1–29 model applied to the refit model) is reported alongside. |
+| Thresholds | F1 at the conventional 0.5, plus a **cost-optimal threshold** chosen on validation steps 30–34 only, assuming a missed illicit transaction costs 10× a false alert. The threshold is chosen on **rolling-origin** scores from the deployed model's recipe: each validation step is scored by a model refit with the same tree count and seed on all earlier steps, so the threshold lives on the refit model's score scale. For comparison, the table also reports a threshold taken from the 1–29 model and applied to the refit model, a common shortcut. |
 | Uncertainty | 95% intervals from 2000 bootstrap resamples of the 15 test *time steps* (a time step is the natural unit of dependence), pooled over seeds. |
 | Drift | Per-step F1 across the test period, and F1 before vs. after the dark-market shutdown at step 43. |
 
 ### Results
 
-XGBoost numbers come from `graphfraud run-all --models xgb_local xgb_all xgb_all_graph --n-jobs 2` on the full dataset (2026-11-19, with the threshold fix below). The GNN numbers come from the previous full run and were **not re-run** (the GAT alone took most of the earlier 115-minute run). Everything is in `docs/results/metrics.json` (each entry records its provenance, and the log is in `docs/results/run_log.txt`). Illicit is the positive class.
+All numbers come from one run of `graphfraud run-all --n-jobs 2` on the full dataset, covering all five models with the rolling-origin threshold. Everything is in `docs/results/metrics.json`, and the log is in `docs/results/run_log.txt`. Illicit is the positive class.
 
 | Model | F1 at 0.5 | Precision | Recall | AUPRC | F1 steps 35–42 | F1 steps 43–49 |
 |---|---|---|---|---|---|---|
 | XGBoost, local features (93) | 0.775 ± 0.004 | 0.860 | 0.706 | 0.787 ± 0.001 | 0.876 | 0.029 |
 | XGBoost, local + aggregated (165) | 0.817 ± 0.002 | 0.931 | 0.728 | 0.800 ± 0.001 | 0.911 | 0.029 |
 | XGBoost, 165 + engineered graph features | 0.810 ± 0.017 | 0.932 | 0.716 | 0.803 ± 0.014 | 0.904 | 0.023 |
-| GraphSAGE (165 features), previous run | 0.687 ± 0.016 | 0.856 | 0.575 | 0.671 ± 0.010 | 0.769 | 0.017 |
-| GAT (165 features), previous run | 0.533 ± 0.015 | 0.509 | 0.563 | 0.539 ± 0.022 | 0.602 | 0.029 |
+| GraphSAGE (165 features) | 0.686 ± 0.018 | 0.822 | 0.590 | 0.673 ± 0.007 | 0.766 | 0.020 |
+| GAT (165 features) | 0.515 ± 0.029 | 0.463 | 0.580 | 0.519 ± 0.033 | 0.595 | 0.041 |
 
-Difference in F1 from XGBoost with local + aggregated features, with 95% time-step bootstrap intervals. The GNN rows are compared with the previous run's XGBoost (165), which had F1 0.816:
+Difference in F1 from XGBoost with local + aggregated features, with 95% time-step bootstrap intervals:
 
 | Model | ΔF1 vs. XGBoost (165) | 95% interval |
 |---|---|---|
 | XGBoost, local features (93) | -0.041 | [-0.055, -0.030] |
 | XGBoost, 165 + engineered graph features | -0.007 | [-0.017, 0.001] |
-| GraphSAGE (165 features), previous run | -0.130 | [-0.187, -0.083] |
-| GAT (165 features), previous run | -0.285 | [-0.389, -0.189] |
+| GraphSAGE (165 features) | -0.132 | [-0.197, -0.084] |
+| GAT (165 features) | -0.303 | [-0.402, -0.212] |
 
 Cost-sensitive alerting (cost per test transaction with missed illicit = 10 and false alert = 1, as a mean over 3 seeds). Both thresholds are chosen on validation steps 30–34 only. *Original*: chosen on the 1–29 model's scores but applied to the model refit on 1–34 (a score-scale mismatch). *Rolling-origin*: chosen on one-step-ahead scores of models refit with the deployed recipe, so it matches the evaluated model. Recall and precision are measured at the corresponding threshold.
 
@@ -134,8 +134,8 @@ Cost-sensitive alerting (cost per test transaction with missed illicit = 10 and 
 | XGBoost, local features (93) | 0.1986 | 0.2148 | 0.766 | 0.444 | 0.2101 | 0.765 | 0.465 |
 | XGBoost, local + aggregated (165) | 0.1805 | 0.1966 | 0.755 | 0.569 | 0.1878 | 0.748 | 0.675 |
 | XGBoost, 165 + engineered graph features | 0.1878 | 0.1962 | 0.753 | 0.585 | 0.1864 | 0.739 | 0.751 |
-| GraphSAGE (165 features), previous run | 0.2826 | 0.2422 | 0.649 | 0.756 | not run | | |
-| GAT (165 features), previous run | 0.3199 | 0.3108 | 0.588 | 0.470 | not run | | |
+| GraphSAGE (165 features) | 0.2746 | 0.2337 | 0.675 | 0.670 | 0.2319 | 0.683 | 0.645 |
+| GAT (165 features) | 0.3168 | 0.3091 | 0.599 | 0.446 | 0.3032 | 0.633 | 0.393 |
 
 A third variant keeps the 1–29 model itself as the deployed model with its own (self-consistent) threshold. For XGBoost (165) it costs 0.1887 at 0.5 and 0.2165 at its threshold. That is worse than refitting, and its own validation threshold still does not transfer.
 
@@ -144,11 +144,11 @@ A third variant keeps the 1–29 model itself as the deployed model with its own
 
 #### What the numbers say
 
-1. **Gradient boosting wins clearly.** XGBoost on the 165 provided features is the best model by F1 (0.817, AUPRC 0.800). GraphSAGE scores 0.130 F1 lower (interval excludes zero) and GAT 0.285 lower. In this setup, message passing over the transaction graph does not beat a tree model that already sees the dataset's one-hop aggregate features.
+1. **Gradient boosting wins clearly.** XGBoost on the 165 provided features is the best model by F1 (0.817, AUPRC 0.800). GraphSAGE scores 0.132 F1 lower (interval excludes zero) and GAT 0.303 lower. In this setup, message passing over the transaction graph does not beat a tree model that already sees the dataset's one-hop aggregate features.
 2. **Neighbourhood information still matters, in tabular form.** Adding the 72 aggregated (one-hop) features to the 93 local ones raises XGBoost F1 by 0.041 (interval [0.030, 0.055]). Graph structure is useful, but the gain comes from summarising it as features rather than from a GNN.
-3. **More engineered graph features did not help.** Adding degree, PageRank and two-hop means changed F1 by -0.007 (interval [-0.017, 0.001], which includes zero) and AUPRC by +0.003, so 191 extra columns bought no measurable gain. Their effect is also unstable: one seed early-stopped at 53 trees (F1 0.791) while the other two used 365-376 trees (F1 0.819-0.820). In an earlier 8-thread run, all three seeds stopped at 45-127 trees and the loss was a significant 0.021, so that earlier, stronger "it hurts" reading did not survive a re-run.
-4. **Every model collapses after the dark-market shutdown.** F1 on test steps 35-42 is 0.60-0.91 depending on the model, but on steps 43-49 it is 0.02-0.03 for all five. None of them catches the new illicit behaviour. That is a problem for monitoring and retraining rather than for modelling, and a random train/test split would never reveal it. The drift replay above measures how much of it monitoring and retraining win back.
-5. **A cost threshold chosen on the past still does not pay off on the future, but the original setup overstated the loss.** The original procedure picked the threshold on the 1–29 model and applied it to the refit model. For XGBoost (165) that raised test cost from 0.1805 (at 0.5) to 0.1966. Choosing the threshold on the deployed recipe's own out-of-time scores (rolling origin) cut that excess by more than half, to 0.1878, with similar recall (0.748) and much higher precision (0.675 vs. 0.569). It was cheaper than the original threshold in 8 of 9 XGBoost model-seed runs. But it beat the 0.5 threshold in only 2 of 9 runs (both for the graph-feature model, mean 0.1864 vs. 0.1878) and never for XGBoost (165). Even with the score scale fixed, the expected cost saving from a 10:1 threshold is still not realised, because the post-shutdown steps break the conditions it was tuned on. For GraphSAGE (previous run, original procedure) the threshold did lower cost (from 0.283 to 0.242). Alert thresholds need to be recalibrated on recent data, and tuning them on a model other than the deployed one adds avoidable error.
+3. **More engineered graph features did not help.** Adding degree, PageRank and two-hop means changed F1 by -0.007 (interval [-0.017, 0.001], which includes zero) and AUPRC by +0.003, so 191 extra columns bought no measurable gain. Their effect is also unstable: one seed early-stopped at 53 trees (F1 0.791) while the other two used 365-376 trees (F1 0.819-0.820). The early-stopped tree count is also sensitive to the XGBoost thread count, so this feature set should not be read as either helping or hurting.
+4. **Every model collapses after the dark-market shutdown.** F1 on test steps 35-42 is 0.60-0.91 depending on the model, but on steps 43-49 it is 0.02-0.04 for all five. None of them catches the new illicit behaviour. That is a problem for monitoring and retraining rather than for modelling, and a random train/test split would never reveal it. The drift replay above measures how much of it monitoring and retraining win back.
+5. **A cost threshold chosen on the past still does not pay off on the future, but the original setup overstated the loss.** The original procedure picked the threshold on the 1–29 model and applied it to the refit model. For XGBoost (165) that raised test cost from 0.1805 (at 0.5) to 0.1966. Choosing the threshold on the deployed recipe's own out-of-time scores (rolling origin) cut that excess by more than half, to 0.1878, with similar recall (0.748) and much higher precision (0.675 vs. 0.569). It was cheaper than the original threshold in 8 of 9 XGBoost model-seed runs. But it beat the 0.5 threshold in only 2 of 9 runs (both for the graph-feature model, mean 0.1864 vs. 0.1878) and never for XGBoost (165). Even with the score scale fixed, the expected cost saving from a 10:1 threshold is still not realised, because the post-shutdown steps break the conditions it was tuned on. For the two GNNs, which cost more at 0.5, both thresholds did lower cost: GraphSAGE fell from 0.275 to 0.232 with the rolling-origin threshold and GAT from 0.317 to 0.303. Alert thresholds need to be recalibrated on recent data, and tuning them on a model other than the deployed one adds avoidable error.
 
 #### Does tuning help?
 
@@ -193,7 +193,7 @@ Tuned (12 threads) minus the headline default (2 threads), with 95% paired time-
 - The GNNs use one reasonable configuration (two layers, hidden size 64 for GraphSAGE, 4×16 for GAT) without a hyperparameter search. A tuned or temporal GNN might narrow the gap. XGBoost was tuned with Optuna on validation steps 30–34, but the tuned recipe did not beat the fixed one on the test steps (see above). With only five validation steps and a drifting test period, the search can overfit the validation block.
 - The cost ratio of 10:1 is an assumption chosen to show the method. Real ratios depend on the institution.
 - The rolling-origin threshold is computed on validation steps whose tree count was also selected on those steps, so it is mildly optimistic. It never touches the test period.
-- XGBoost results depend on the number of threads (`hist` reduces histograms in a thread-dependent order, which changes the early-stopped tree count). The headline XGBoost numbers come from a 2-thread run, while an earlier 8-thread run gave F1 0.816 for the 165-feature model. At 12 threads the default recipe early-stopped after 5 trees on one seed (F1 0.000 at 0.5). The tuned recipe was stable at both 2 and 12 threads.
+- XGBoost results depend on the number of threads (`hist` reduces histograms in a thread-dependent order, which changes the early-stopped tree count). All headline numbers come from 2-thread runs. At 12 threads the default recipe early-stopped after 5 trees on one seed (F1 0.000 at 0.5). The tuned recipe was stable at both 2 and 12 threads.
 - The replay's post-shutdown estimates rest on 7 time steps and 169 illicit transactions, so its intervals are wide. The label delay is simulated as a fixed number of steps. Real investigation labels arrive at uneven times, and many are never resolved.
 - Detector thresholds are the most extreme one-step-ahead value on steps 25–34, a simple rule with no tuning. The sliding-window policies reuse thresholds calibrated on the expanding window. The domain classifier saturates on this data because every Elliptic time step is easy to tell apart from the others, with or without a regime change.
 - The re-chosen threshold for retrained models comes from one-step-ahead scores of models trained on all labels before each recent step, a close stand-in for the live model's score scale rather than the live model itself.
@@ -214,7 +214,7 @@ graphfraud replay                                                 # writes repla
 pytest && ruff check src tests                                    # synthetic-graph tests, no download needed
 ```
 
-The earlier full run took about 115 minutes on a shared 14-core laptop CPU, most of it spent on the GAT. The rolling-origin threshold refits the final recipe once per validation step (5 extra fits per model and seed), and `--no-rolling-threshold` skips this step. `--n-jobs` caps the number of threads. The XGBoost-only re-run with 2 threads took about 70 minutes. The Optuna run (`graphfraud tune`, three feature sets, 100 trials each, 12 threads, plus both recipes re-run at 2 threads) needed about 57 minutes of compute. The replay bank (165 XGBoost fits, two 2-thread shards in parallel) took about 85 minutes on the shared machine, and `graphfraud replay` then took about 20 minutes, most of it the bootstrap.
+The full run of all five models with 2 threads took about 165 minutes of compute on a shared 14-core laptop CPU, most of it spent on the GAT. The rolling-origin threshold refits the final recipe once per validation step (5 extra fits per model and seed), and `--no-rolling-threshold` skips this step. `--n-jobs` caps the number of threads. The Optuna run (`graphfraud tune`, three feature sets, 100 trials each, 12 threads, plus both recipes re-run at 2 threads) needed about 57 minutes of compute. The replay bank (165 XGBoost fits, two 2-thread shards in parallel) took about 85 minutes on the shared machine, and `graphfraud replay` then took about 20 minutes, most of it the bootstrap.
 
 ## Repository layout
 
